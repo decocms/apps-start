@@ -2,7 +2,9 @@
  * VTEX MasterData v2 API actions.
  * Generic CRUD operations on data entities.
  */
+
 import { getVtexConfig, getVtexFetch, vtexFetch, vtexFetchResponse } from "../client";
+import { pathSegment } from "../utils/pathSegment";
 
 function removeEmptyFields(obj: Record<string, any>): Record<string, any> {
 	return Object.fromEntries(
@@ -23,10 +25,13 @@ export interface CreateDocumentProps {
 
 export async function createDocument(props: CreateDocumentProps): Promise<CreateDocumentResult> {
 	const { entity, data } = props;
-	return vtexFetch<CreateDocumentResult>(`/api/dataentities/${entity}/documents`, {
-		method: "POST",
-		body: JSON.stringify(removeEmptyFields(data)),
-	});
+	return vtexFetch<CreateDocumentResult>(
+		`/api/dataentities/${pathSegment(entity, "entity")}/documents`,
+		{
+			method: "POST",
+			body: JSON.stringify(removeEmptyFields(data)),
+		},
+	);
 }
 
 export interface GetDocumentProps {
@@ -36,7 +41,9 @@ export interface GetDocumentProps {
 
 export async function getDocument<T = unknown>(props: GetDocumentProps): Promise<T> {
 	const { entity, documentId } = props;
-	return vtexFetch<T>(`/api/dataentities/${entity}/documents/${documentId}`);
+	return vtexFetch<T>(
+		`/api/dataentities/${pathSegment(entity, "entity")}/documents/${pathSegment(documentId, "documentId")}`,
+	);
 }
 
 export interface PatchDocumentProps {
@@ -47,10 +54,13 @@ export interface PatchDocumentProps {
 
 export async function patchDocument(props: PatchDocumentProps): Promise<void> {
 	const { entity, documentId, data } = props;
-	await vtexFetch<any>(`/api/dataentities/${entity}/documents/${documentId}`, {
-		method: "PATCH",
-		body: JSON.stringify(removeEmptyFields(data)),
-	});
+	await vtexFetch<any>(
+		`/api/dataentities/${pathSegment(entity, "entity")}/documents/${pathSegment(documentId, "documentId")}`,
+		{
+			method: "PATCH",
+			body: JSON.stringify(removeEmptyFields(data)),
+		},
+	);
 }
 
 export interface MasterDataSearchResult {
@@ -73,7 +83,9 @@ export async function searchDocuments<T = MasterDataSearchResult>(
 	props: SearchDocumentsProps,
 ): Promise<T[]> {
 	const { entity, filter } = props;
-	return vtexFetch<T[]>(`/api/dataentities/${entity}/search?_where=${encodeURIComponent(filter)}`);
+	return vtexFetch<T[]>(
+		`/api/dataentities/${pathSegment(entity, "entity")}/search?_where=${encodeURIComponent(filter)}`,
+	);
 }
 
 /**
@@ -111,9 +123,12 @@ export async function searchDocumentsFull<T = Record<string, unknown>>(
 		"REST-Range": `resources=${from}-${to}`,
 	};
 
-	return vtexFetchResponse(`/api/dataentities/${acronym}/search?${params}`, {
-		headers,
-	}).then((res) => res.json());
+	return vtexFetchResponse(
+		`/api/dataentities/${pathSegment(acronym, "acronym")}/search?${params}`,
+		{
+			headers,
+		},
+	).then((res) => res.json());
 }
 
 // ---------------------------------------------------------------------------
@@ -137,7 +152,7 @@ export interface UploadAttachmentOpts {
 export async function uploadAttachment(opts: UploadAttachmentOpts): Promise<{ ok: true }> {
 	const { entity, documentId, field, fileName, fileBase64, contentType } = opts;
 	const config = getVtexConfig();
-	const url = `https://${config.account}.vtexcommercestable.${config.domain ?? "com.br"}/api/dataentities/${entity}/documents/${documentId}/${field}/attachments`;
+	const url = `https://${config.account}.vtexcommercestable.${config.domain ?? "com.br"}/api/dataentities/${pathSegment(entity, "entity")}/documents/${pathSegment(documentId, "documentId")}/${pathSegment(field, "field")}/attachments`;
 
 	const binary = atob(fileBase64);
 	const bytes = new Uint8Array(binary.length);

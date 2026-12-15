@@ -5,6 +5,7 @@
  * @see https://developers.vtex.com/docs/api-reference/orders-api
  */
 import { getVtexConfig, vtexFetch } from "../client";
+import { pathSegment } from "../utils/pathSegment";
 import { buildAuthCookieHeader } from "../utils/vtexId";
 
 // ---------------------------------------------------------------------------
@@ -26,9 +27,12 @@ export async function cancelOrder(
 		headers.Cookie = buildAuthCookieHeader(authCookie, getVtexConfig().account);
 	}
 
-	await vtexFetch<unknown>(`/api/checkout/pub/orders/${orderId}/user-cancel-request`, {
-		method: "POST",
-		body: JSON.stringify({ reason }),
-		headers,
-	});
+	await vtexFetch<unknown>(
+		`/api/checkout/pub/orders/${pathSegment(orderId, "orderId")}/user-cancel-request`,
+		{
+			method: "POST",
+			body: JSON.stringify({ reason }),
+			headers,
+		},
+	);
 }
