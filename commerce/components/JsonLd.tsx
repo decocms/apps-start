@@ -30,6 +30,7 @@ import type {
 	ProductListingPage,
 	UnitPriceSpecification,
 } from "../types/commerce";
+import { serializeJsonLd } from "../utils/jsonLd";
 
 // -------------------------------------------------------------------------
 // JSON-LD script renderer
@@ -37,7 +38,10 @@ import type {
 
 function JsonLdScript({ data }: { data: unknown }) {
 	return (
-		<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+		<script
+			type="application/ld+json"
+			dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
+		/>
 	);
 }
 
