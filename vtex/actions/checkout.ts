@@ -9,6 +9,7 @@
 
 import { getVtexConfig, vtexFetchWithCookies } from "../client";
 import type { OrderForm } from "../types";
+import { pathSegment } from "../utils/pathSegment";
 
 export const DEFAULT_EXPECTED_SECTIONS = [
 	"items",
@@ -64,7 +65,7 @@ export async function getOrCreateCart(props: GetOrCreateCartProps): Promise<Orde
 
 	if (orderFormId) {
 		const result = await vtexFetchWithCookies<OrderForm>(
-			`/api/checkout/pub/orderForm/${orderFormId}${sc ? `?${sc}` : ""}`,
+			`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}${sc ? `?${sc}` : ""}`,
 		);
 		return forceHttpsOnAssets(result);
 	}
@@ -97,7 +98,7 @@ export async function addItemsToCart(props: AddItemsToCartProps): Promise<OrderF
 	const params = appendSc(new URLSearchParams());
 	for (const d of allowedOutdatedData) params.append("allowedOutdatedData", d);
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items?${params}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items?${params}`,
 		{ method: "POST", body: JSON.stringify({ orderItems }) },
 	);
 	return forceHttpsOnAssets(result);
@@ -117,7 +118,7 @@ export async function updateCartItems(props: UpdateCartItemsProps): Promise<Orde
 		params.append("allowedOutdatedData", d);
 	}
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/update?${params}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/update?${params}`,
 		{
 			method: "POST",
 			body: JSON.stringify({
@@ -137,7 +138,7 @@ export async function removeAllItems(props: RemoveAllItemsProps): Promise<OrderF
 	const { orderFormId } = props;
 	const sc = scParam();
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/removeAll${sc ? `?${sc}` : ""}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/removeAll${sc ? `?${sc}` : ""}`,
 		{ method: "POST", body: JSON.stringify({}) },
 	);
 	return forceHttpsOnAssets(result);
@@ -152,7 +153,7 @@ export async function addCouponToCart(props: AddCouponToCartProps): Promise<Orde
 	const { orderFormId, text } = props;
 	const sc = scParam();
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/coupons${sc ? `?${sc}` : ""}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/coupons${sc ? `?${sc}` : ""}`,
 		{ method: "POST", body: JSON.stringify({ text }) },
 	);
 	return forceHttpsOnAssets(result);
@@ -213,7 +214,7 @@ export async function addOffering(props: AddOfferingProps): Promise<OrderForm> {
 		expectedOrderFormSections = DEFAULT_EXPECTED_SECTIONS,
 	} = props;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/${itemIndex}/offerings`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/${pathSegment(itemIndex, "itemIndex")}/offerings`,
 		{
 			method: "POST",
 			body: JSON.stringify({
@@ -241,7 +242,7 @@ export async function removeOffering(props: RemoveOfferingProps): Promise<OrderF
 		expectedOrderFormSections = DEFAULT_EXPECTED_SECTIONS,
 	} = props;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/${itemIndex}/offerings/${offeringId}/remove`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/${pathSegment(itemIndex, "itemIndex")}/offerings/${pathSegment(offeringId, "offeringId")}/remove`,
 		{
 			method: "POST",
 			body: JSON.stringify({ expectedOrderFormSections }),
@@ -272,7 +273,7 @@ export async function updateOrderFormAttachment(
 	} = props;
 	if (!orderFormId) throw new Error("Order form ID is required");
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/attachments/${attachment}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/attachments/${pathSegment(attachment, "attachment")}`,
 		{
 			method: "POST",
 			body: JSON.stringify({ expectedOrderFormSections, ...body }),
@@ -300,7 +301,7 @@ export async function updateItemAttachment(props: UpdateItemAttachmentProps): Pr
 		expectedOrderFormSections = DEFAULT_EXPECTED_SECTIONS,
 	} = props;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/${itemIndex}/attachments/${attachment}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/${pathSegment(itemIndex, "itemIndex")}/attachments/${pathSegment(attachment, "attachment")}`,
 		{
 			method: "POST",
 			body: JSON.stringify({
@@ -332,7 +333,7 @@ export async function removeItemAttachment(props: RemoveItemAttachmentProps): Pr
 		expectedOrderFormSections = DEFAULT_EXPECTED_SECTIONS,
 	} = props;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/${itemIndex}/attachments/${attachment}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/${pathSegment(itemIndex, "itemIndex")}/attachments/${pathSegment(attachment, "attachment")}`,
 		{
 			method: "DELETE",
 			body: JSON.stringify({
@@ -358,7 +359,7 @@ export interface UpdateItemPriceProps {
 export async function updateItemPrice(props: UpdateItemPriceProps): Promise<OrderForm> {
 	const { orderFormId, itemIndex, price } = props;
 	return vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/items/${itemIndex}/price`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/items/${pathSegment(itemIndex, "itemIndex")}/price`,
 		{ method: "PUT", body: JSON.stringify({ price }) },
 	);
 }
@@ -382,7 +383,7 @@ export async function updateSelectableGifts(props: UpdateSelectableGiftsProps): 
 		expectedOrderFormSections = DEFAULT_EXPECTED_SECTIONS,
 	} = props;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/selectable-gifts/${giftId}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/selectable-gifts/${pathSegment(giftId, "giftId")}`,
 		{
 			method: "POST",
 			body: JSON.stringify({
@@ -409,7 +410,7 @@ export async function getInstallments(props: GetInstallmentsProps) {
 	const params = new URLSearchParams({ paymentSystem: String(paymentSystem) });
 	appendSc(params);
 	return vtexFetchWithCookies<any>(
-		`/api/checkout/pub/orderForm/${orderFormId}/installments?${params}`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/installments?${params}`,
 	);
 }
 
@@ -429,7 +430,7 @@ export async function updateOrderFormProfile(
 	const { orderFormId, fields, ignoreProfileData } = props;
 	const body = ignoreProfileData ? { ...fields, ignoreProfileData: true } : fields;
 	const result = await vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/profile`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/profile`,
 		{ method: "PATCH", body: JSON.stringify(body) },
 	);
 	return forceHttpsOnAssets(result);
@@ -443,7 +444,9 @@ export async function changeToAnonymousUser(props: ChangeToAnonymousUserProps): 
 	const { orderFormId } = props;
 	// This endpoint rotates the orderForm ownership cookies — must use
 	// vtexFetchWithCookies so the new cookies reach the browser.
-	return vtexFetchWithCookies<OrderForm>(`/api/checkout/changeToAnonymousUser/${orderFormId}`);
+	return vtexFetchWithCookies<OrderForm>(
+		`/api/checkout/changeToAnonymousUser/${pathSegment(orderFormId, "orderFormId")}`,
+	);
 }
 
 export interface ClearOrderFormMessagesProps {
@@ -455,7 +458,7 @@ export async function clearOrderFormMessages(
 ): Promise<OrderForm> {
 	const { orderFormId } = props;
 	return vtexFetchWithCookies<OrderForm>(
-		`/api/checkout/pub/orderForm/${orderFormId}/messages/clear`,
+		`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/messages/clear`,
 		{
 			method: "POST",
 			body: JSON.stringify({}),
@@ -507,7 +510,7 @@ export async function setShippingPostalCode(props: SetShippingPostalCodeProps): 
 		// any such Set-Cookie reaches the browser via RequestContext,
 		// keeping the storefront and VTEX bound to the same orderForm.
 		await vtexFetchWithCookies<any>(
-			`/api/checkout/pub/orderForm/${orderFormId}/attachments/shippingData`,
+			`/api/checkout/pub/orderForm/${pathSegment(orderFormId, "orderFormId")}/attachments/shippingData`,
 			{
 				method: "POST",
 				body: JSON.stringify({
