@@ -45,6 +45,15 @@ export interface VtexProxyOptions {
 	 * Custom headers to inject into every proxied request.
 	 */
 	extraHeaders?: Record<string, string>;
+
+	/**
+	 * Attach the configured appKey/appToken to proxied requests. Off by default:
+	 * the proxy forwards anonymous browser traffic, so enabling this makes every
+	 * visitor act with the store's API key. Only enable together with a narrow
+	 * `shouldProxyToVtex` path allowlist.
+	 * @default false
+	 */
+	forwardAppCredentials?: boolean;
 }
 
 const DEFAULT_PROXY_PATHS = [
@@ -156,7 +165,11 @@ export async function proxyToVtex(request: Request, options?: VtexProxyOptions):
 		}
 	}
 
-	if (typeof config.appKey === "string" && typeof config.appToken === "string") {
+	if (
+		options?.forwardAppCredentials === true &&
+		typeof config.appKey === "string" &&
+		typeof config.appToken === "string"
+	) {
 		forwardHeaders.set("X-VTEX-API-AppKey", config.appKey);
 		forwardHeaders.set("X-VTEX-API-AppToken", config.appToken);
 	}
